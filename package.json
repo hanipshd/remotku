@@ -1,6 +1,6 @@
 {
   "name": "remotku",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Aplikasi remote desktop sederhana (layar, kontrol, transfer file) berbasis WebRTC",
   "main": "main.js",
   "scripts": {

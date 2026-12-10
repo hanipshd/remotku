@@ -1,7 +1,7 @@
 // Remotku - logika tampilan: koneksi WebRTC (lewat PeerJS), sesi host/pengendali, transfer file
 (() => {
   'use strict';
-  const api = window.api;
+  const api = window.remotku;
   const WEB = !!api.isWeb;   // dibuka di browser: hanya bisa mengendalikan
   const $ = (s) => document.querySelector(s);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -501,12 +501,20 @@
   window.addEventListener('focus', refreshPerms);
 
   // ---------------- Mulai ----------------
+  window.addEventListener('error', (e) => showFatal(e.message));
+  function showFatal(msg) {
+    const el = $('#net');
+    el.textContent = 'Gagal memuat: ' + msg + ' — coba muat ulang halaman';
+    el.className = 'pill off';
+  }
   (async () => {
+    if (!api) throw new Error('komponen aplikasi tidak termuat');
+    if (typeof Peer === 'undefined') throw new Error('pustaka PeerJS tidak termuat');
     settings = await api.getSettings();
     if (WEB) document.body.classList.add('web');
     for (const k of ['turnUrl', 'turnUser', 'turnPass', 'serverUrl']) $('#' + k).value = settings[k] || '';
     renderIdentity();
     refreshPerms();
     startPeer();
-  })();
+  })().catch((e) => showFatal(e && e.message ? e.message : String(e)));
 })();

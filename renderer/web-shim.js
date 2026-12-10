@@ -2,7 +2,7 @@
 // Versi web hanya bisa MENGENDALIKAN komputer lain; tidak bisa dikendalikan.
 (() => {
   'use strict';
-  if (window.api) return; // berjalan di aplikasi desktop
+  if (window.remotku) return; // berjalan di aplikasi desktop
 
   const KEY = 'remotku-web-settings';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } };
@@ -24,7 +24,7 @@
   let seq = 0;
   const notAllowed = () => Promise.reject(new Error('tidak tersedia di versi web'));
 
-  window.api = {
+  window.remotku = {
     isWeb: true,
     getSettings: async () => ({ ...s, password: '', platform }),
     setSettings: async (patch) => {

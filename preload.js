@@ -1,7 +1,7 @@
 // Jembatan aman antara tampilan (renderer) dan proses utama
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('api', {
+contextBridge.exposeInMainWorld('remotku', {
   getSettings: () => ipcRenderer.invoke('settings:get'),
   setSettings: (patch) => ipcRenderer.invoke('settings:set', patch),
   newPassword: () => ipcRenderer.invoke('settings:new-password'),
