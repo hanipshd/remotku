@@ -26,9 +26,8 @@
   // ---------------- Koneksi ke server sinyal ----------------
   function peerOptions() {
     const iceServers = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
-    if (settings.turnUrl) {
-      iceServers.push({ urls: settings.turnUrl, username: settings.turnUser, credential: settings.turnPass });
-    }
+    const turn = turnServer(settings.turnUrl, settings.turnUser, settings.turnPass);
+    if (turn) iceServers.push(turn);
     const o = { debug: 1, config: { iceServers } };
     if (settings.serverUrl) {
       try {
@@ -42,6 +41,44 @@
     }
     return o;
   }
+  function turnServer(url, user, pass) {
+    const urls = String(url || '').split(/[\s,]+/).filter(Boolean);
+    return urls.length ? { urls, username: String(user || '').trim(), credential: String(pass || '').trim() } : null;
+  }
+
+  // Uji server TURN: minta alamat relay dari server; berhasil = kredensial benar dan server terjangkau
+  async function testTurn() {
+    const out = $('#turnTestMsg');
+    const server = turnServer($('#turnUrl').value, $('#turnUser').value, $('#turnPass').value);
+    if (!server) { out.textContent = 'Isi alamat server TURN dulu.'; out.className = 'msg bad'; return; }
+    out.textContent = 'Menguji…'; out.className = 'msg';
+    const results = [];
+    for (const url of server.urls) {
+      let pc;
+      try {
+        pc = new RTCPeerConnection({ iceServers: [{ ...server, urls: url }], iceTransportPolicy: 'relay' });
+      } catch (e) { results.push({ url, ok: false, why: 'alamat tidak valid' }); continue; }
+      let ok = false; const codes = new Set();
+      pc.onicecandidate = (e) => { if (e.candidate && / relay /.test(e.candidate.candidate)) ok = true; };
+      pc.onicecandidateerror = (e) => codes.add(e.errorCode);
+      pc.createDataChannel('tes');
+      await pc.setLocalDescription(await pc.createOffer());
+      for (let i = 0; i < 40 && !ok && pc.iceGatheringState !== 'complete'; i++) await sleep(250);
+      pc.close();
+      let why = '';
+      if (!ok) {
+        if (codes.has(401)) why = 'nama pengguna atau kata sandi TURN ditolak';
+        else if (codes.size) why = 'server menolak (kode ' + [...codes].join(', ') + ')';
+        else why = 'server tidak bisa dihubungi dari jaringan ini';
+      }
+      results.push({ url, ok, why });
+    }
+    const good = results.filter((r) => r.ok);
+    out.className = 'msg' + (good.length ? '' : ' bad');
+    out.textContent = results.map((r) => (r.ok ? '✓ ' : '✗ ') + r.url + (r.ok ? ' — berfungsi' : ' — ' + r.why)).join('\n');
+    if (good.length) out.textContent += '\nKlik "Simpan & sambung ulang" agar dipakai.';
+  }
+
   function setOnline(v, text) {
     online = v;
     const el = $('#net');
@@ -478,6 +515,7 @@
     // bila didukung, tangkap juga tombol sistem (Esc, Alt+Tab, dsb.) saat layar penuh
     if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock().catch(() => {});
   });
+  $('#btnTestTurn').addEventListener('click', () => { testTurn().catch((e) => { $('#turnTestMsg').textContent = 'Gagal menguji: ' + e.message; }); });
   $('#settingsForm').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     if (host || viewer) { $('#settingsMsg').textContent = 'Putuskan sesi dulu.'; return; }

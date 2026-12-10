@@ -87,8 +87,8 @@
     <summary>Pengaturan lanjutan</summary>
     <p class="muted">Isi server TURN bila koneksi gagal tersambung (misalnya salah satu perangkat memakai jaringan seluler). Kosongkan bila tidak perlu.</p>
     <form id="settingsForm">
-      <label for="turnUrl">Server TURN</label>
-      <input id="turnUrl" placeholder="turn:alamat-server:3478">
+      <label for="turnUrl">Server TURN (boleh lebih dari satu, pisahkan dengan koma)</label>
+      <input id="turnUrl" placeholder="turn:alamat-server:80, turn:alamat-server:443?transport=tcp">
       <div class="two">
         <div><label for="turnUser">Nama pengguna TURN</label><input id="turnUser" autocomplete="off"></div>
         <div><label for="turnPass">Kata sandi TURN</label><input id="turnPass" type="password" autocomplete="off"></div>
@@ -96,7 +96,9 @@
       <label for="serverUrl">Server sinyal kustom (opsional)</label>
       <input id="serverUrl" placeholder="wss://server-anda.com:443/">
       <button type="submit">Simpan &amp; sambung ulang</button>
+      <button type="button" id="btnTestTurn">Tes TURN</button>
       <span id="settingsMsg" class="msg"></span>
+      <div id="turnTestMsg" class="msg" style="white-space: pre-line"></div>
     </form>
   </details>
 </main>
