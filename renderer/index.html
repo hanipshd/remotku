@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' mediastream: blob:; connect-src * ws: wss:">
+  <title>Remotku</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ BERANDA ============ -->
+<main id="home">
+  <header>
+    <h1>Remotku</h1>
+    <span id="net" class="pill off">Menghubungkan ke server…</span>
+  </header>
+
+  <div id="hostBanner" class="banner" hidden>
+    <div>
+      <strong>Komputer ini sedang dikendalikan dari jarak jauh.</strong>
+      <span id="hostBannerNote"></span>
+    </div>
+    <button id="btnKick" class="danger">Putuskan</button>
+  </div>
+
+  <div id="perm" class="notice" hidden>
+    <strong>Izin macOS diperlukan agar komputer ini bisa dikendalikan:</strong>
+    <div class="permrow" id="permScreenRow">
+      <span>Perekaman Layar (Screen Recording)</span>
+      <button id="btnPermScreen">Buka Pengaturan</button>
+    </div>
+    <div class="permrow" id="permAccRow">
+      <span>Aksesibilitas (Accessibility) — untuk mouse dan keyboard</span>
+      <button id="btnPermAcc">Minta Izin</button>
+    </div>
+    <small>Setelah mengaktifkan izin, tutup lalu buka kembali aplikasi ini.</small>
+  </div>
+
+  <div class="notice webonly">
+    <strong>Versi web</strong> — untuk mengendalikan komputer lain langsung dari browser.
+    Komputer yang ingin dikendalikan (misalnya MacBook) tetap perlu aplikasi Remotku.
+    <a href="https://github.com/hanipshd/remotku/releases/latest" target="_blank" rel="noopener">Unduh aplikasinya</a>.
+  </div>
+
+  <section class="cards">
+    <div class="card desktoponly">
+      <h2>Komputer ini</h2>
+      <p class="muted">Berikan ID dan kata sandi ini untuk mengendalikan komputer ini dari perangkat lain.</p>
+      <label>ID</label>
+      <div class="row">
+        <div id="myId" class="big">— — —</div>
+        <button id="btnCopyId" class="ghost">Salin</button>
+      </div>
+      <label>Kata sandi</label>
+      <div class="row">
+        <div id="myPass" class="big mono">••••••••••</div>
+        <button id="btnShowPass" class="ghost">Lihat</button>
+        <button id="btnNewPass" class="ghost">Ganti</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Kendalikan komputer lain</h2>
+      <p class="muted">Masukkan ID dan kata sandi yang tampil di komputer tujuan.</p>
+      <form id="connectForm">
+        <label for="remoteId">ID tujuan</label>
+        <input id="remoteId" inputmode="numeric" autocomplete="off" placeholder="123 456 789" required>
+        <label for="remotePass">Kata sandi</label>
+        <input id="remotePass" type="password" autocomplete="off" required>
+        <button id="btnConnect" class="primary" type="submit">Hubungkan</button>
+        <div id="connectMsg" class="msg"></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="hostFiles" class="card" hidden>
+    <h2>Transfer file</h2>
+    <div class="row">
+      <button class="btnSend">Kirim file ke komputer pengendali</button>
+      <span class="muted">File yang diterima disimpan di folder Downloads.</span>
+    </div>
+    <ul class="transfers"></ul>
+  </section>
+
+  <details class="card">
+    <summary>Pengaturan lanjutan</summary>
+    <p class="muted">Isi server TURN bila koneksi gagal tersambung (misalnya salah satu perangkat memakai jaringan seluler). Kosongkan bila tidak perlu.</p>
+    <form id="settingsForm">
+      <label for="turnUrl">Server TURN</label>
+      <input id="turnUrl" placeholder="turn:alamat-server:3478">
+      <div class="two">
+        <div><label for="turnUser">Nama pengguna TURN</label><input id="turnUser" autocomplete="off"></div>
+        <div><label for="turnPass">Kata sandi TURN</label><input id="turnPass" type="password" autocomplete="off"></div>
+      </div>
+      <label for="serverUrl">Server sinyal kustom (opsional)</label>
+      <input id="serverUrl" placeholder="wss://server-anda.com:443/">
+      <button type="submit">Simpan &amp; sambung ulang</button>
+      <span id="settingsMsg" class="msg"></span>
+    </form>
+  </details>
+</main>
+
+<!-- ============ TAMPILAN PENGENDALI ============ -->
+<div id="viewer" hidden>
+  <div id="toolbar">
+    <span id="viewerTitle"></span>
+    <label class="check"><input type="checkbox" id="ctrlAsCmd"> Ctrl = ⌘ Cmd</label>
+    <button data-combo="MetaLeft,Tab" title="Pindah aplikasi">⌘ Tab</button>
+    <button data-combo="MetaLeft,Space" title="Spotlight">⌘ Spasi</button>
+    <button data-combo="MetaLeft,KeyQ" title="Tutup aplikasi">⌘ Q</button>
+    <span class="spacer"></span>
+    <button class="btnSend">Kirim file</button>
+    <button id="btnFiles">File <span id="fileCount"></span></button>
+    <button id="btnFull">Layar penuh</button>
+    <button id="btnDisconnect" class="danger">Putuskan</button>
+  </div>
+  <div id="stage">
+    <video id="remoteVideo" autoplay playsinline muted></video>
+    <div id="waiting">Menunggu gambar layar…</div>
+    <div id="dropHint">Lepaskan file untuk mengirim</div>
+    <aside id="filePanel" hidden>
+      <h3>Transfer file</h3>
+      <p class="muted">Seret file ke jendela ini untuk mengirim. File yang diterima disimpan di folder Downloads.</p>
+      <ul class="transfers"></ul>
+    </aside>
+  </div>
+</div>
+
+<input type="file" id="filePicker" multiple hidden>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="web-shim.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

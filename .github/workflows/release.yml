@@ -1,0 +1,32 @@
+# Membangun aplikasi Mac (Intel) dan menaruhnya di halaman Releases
+name: Build aplikasi Mac
+on:
+  push:
+    branches: [main]
+    paths: ['main.js', 'preload.js', 'renderer/**', 'package.json', 'package-lock.json', 'RELEASE_NOTES.md', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run dist:mac
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Terbitkan ke Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          gh release view "$V" >/dev/null 2>&1 || gh release create "$V" --title "Remotku $V" --notes-file RELEASE_NOTES.md --target "$GITHUB_SHA"
+          gh release upload "$V" dist/*.dmg dist/*.zip --clobber

@@ -1,0 +1,59 @@
+{
+  "name": "remotku",
+  "version": "1.0.0",
+  "description": "Aplikasi remote desktop sederhana (layar, kontrol, transfer file) berbasis WebRTC",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "server": "peerjs --port 9000 --path /",
+    "dist:mac": "electron-builder --mac --x64 --publish never"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@nut-tree-fork/nut-js": "^4.2.6",
+    "peerjs": "^1.5.5"
+  },
+  "devDependencies": {
+    "electron": "^45.3.2",
+    "electron-builder": "^26.18.0",
+    "peer": "^1.0.2"
+  },
+  "private": true,
+  "author": "hanipshd",
+  "build": {
+    "appId": "com.hanipshd.remotku",
+    "productName": "Remotku",
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.utilities",
+      "identity": null,
+      "artifactName": "Remotku-${version}-Mac-Intel.${ext}"
+    },
+    "dmg": {
+      "title": "Remotku"
+    }
+  }
+}
