@@ -1,4 +1,4 @@
-# Membangun aplikasi Mac (Intel) dan menaruhnya di halaman Releases
+# Membangun aplikasi Mac (Intel) dan menaruhnya di halaman Releases (otomatis tiap push ke main)
 name: Build aplikasi Mac
 on:
   push:
