@@ -1,5 +1,5 @@
 # Menerbitkan versi web (folder renderer/) ke GitHub Pages
-# Aktifkan sekali: Settings > Pages > Source: GitHub Actions
+# Aktifkan sekali: Settings > Pages > Source: GitHub Actions (sudah aktif)
 name: Deploy versi web
 on:
   push:
